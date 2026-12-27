@@ -1,0 +1,13 @@
+{"rows":[
+  {"period":"2026-01-11","harness":"Codex","model":"Test Model A","input":50000,"output":9000,"cached":34000,"reasoning":1500,"tools":12,"subagents":2},
+  {"period":"2026-01-11","harness":"Claude Code","model":"Test Model B","input":18000,"output":5600,"cached":12000,"reasoning":null,"tools":5,"subagents":null},
+  {"period":"2026-01-11","harness":"Gemini CLI","model":"Test Model C","input":11000,"output":2100,"cached":null,"reasoning":null,"tools":null,"subagents":null},
+  {"period":"2026-01-11","harness":"OpenCode","model":"Test Model D","input":6100,"output":1800,"cached":4200,"reasoning":null,"tools":3,"subagents":null},
+  {"period":"2026-01-11","harness":"Aider","model":"Test Model E","input":3800,"output":950,"cached":null,"reasoning":null,"tools":null,"subagents":null},
+  {"period":"2026-01-09","harness":"Codex","model":"Test Model A","input":73000,"output":18000,"cached":54000,"reasoning":1500,"tools":12,"subagents":2},
+  {"period":"2026-01-08","harness":"Claude Code","model":"Test Model B","input":14000,"output":8300,"cached":12000,"reasoning":null,"tools":5,"subagents":null},
+  {"period":"2026-01-06","harness":"Codex","model":"Test Model A","input":61000,"output":7500,"cached":34000,"reasoning":1500,"tools":12,"subagents":2},
+  {"period":"2026-01-05","harness":"Gemini CLI","model":"Test Model C","input":32000,"output":null,"cached":null,"reasoning":null,"tools":null,"subagents":null},
+  {"period":"2026-01-02","harness":"Codex","model":"Test Model A","input":29000,"output":7500,"cached":3400,"reasoning":1500,"tools":12,"subagents":2},
+  {"period":"2026-01-01","harness":"Claude Code","model":"Test Model B","input":41000,"output":8800,"cached":12000,"reasoning":null,"tools":5,"subagents":null}
+]}

@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [{"Name": "UsagEnlightening contributors"}],
+    "Category": "System Information",
+    "Description": "Local AI usage in a compact panel meter",
+    "Icon": "office-chart-bar",
+    "Id": "org.usagenlightening.meter",
+    "License": "GPL-3.0-only",
+    "Name": "UsagEnlightening",
+    "Version": "0.1.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

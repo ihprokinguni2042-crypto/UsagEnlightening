@@ -1,0 +1,64 @@
+name: Verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libegl1 libdbus-1-dev libx11-dev sqlite3 curl git
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Build
+        run: cargo build --locked
+      - name: Test
+        run: cargo test --locked
+      - name: Build desktop
+        run: |
+          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+      - name: Test desktop and load QML
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Test adapter capture and panel representations
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_*.py'
+          qmltestrunner -input plasma/tests
+
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Cargo.lock against RustSec
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit --deny warnings
