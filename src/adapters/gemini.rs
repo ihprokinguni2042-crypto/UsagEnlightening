@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 
 use crate::{ActivityCounts, HarnessAdapter, Observation, TokenCounts};
@@ -32,7 +32,7 @@ impl HarnessAdapter for GeminiCli {
 #[derive(Default)]
 struct Session {
     id: Option<String>,
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     subagent: bool,
     parent_call: Option<String>,
     model: Option<String>,

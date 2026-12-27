@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use jiff::{Timestamp, tz::Offset};
 use serde_json::Value;
 
 use crate::{ActivityCounts, HarnessAdapter, Observation, TokenCounts};
@@ -28,7 +28,7 @@ impl HarnessAdapter for Codex {
 struct Rollout {
     session: Option<String>,
     model: Option<String>,
-    fork_start: Option<DateTime<Utc>>,
+    fork_start: Option<Timestamp>,
     previous: Option<TokenCounts>,
 }
 
@@ -60,11 +60,11 @@ impl Rollout {
         }
     }
 
-    fn is_local(&self, at: &DateTime<Utc>) -> bool {
+    fn is_local(&self, at: &Timestamp) -> bool {
         self.fork_start.is_none_or(|fork| *at >= fork)
     }
 
-    fn tokens(&mut self, at: DateTime<Utc>, payload: &Value, emit: &mut dyn FnMut(Observation)) {
+    fn tokens(&mut self, at: Timestamp, payload: &Value, emit: &mut dyn FnMut(Observation)) {
         let info = &payload["info"];
         let Some(total) = snapshot(&info["total_token_usage"]) else {
             return;
@@ -95,7 +95,7 @@ impl Rollout {
         }
 
         emit(Observation {
-            id: format!("tokens:{session}:{}", at.to_rfc3339()),
+            id: token_id(session, at),
             at,
             model: self.model.clone(),
             tokens: Some(usage),
@@ -103,7 +103,7 @@ impl Rollout {
         });
     }
 
-    fn activity(&self, at: DateTime<Utc>, payload: &Value, emit: &mut dyn FnMut(Observation)) {
+    fn activity(&self, at: Timestamp, payload: &Value, emit: &mut dyn FnMut(Observation)) {
         if !matches!(
             text(payload, "type"),
             Some("function_call" | "custom_tool_call")
@@ -119,6 +119,19 @@ impl Rollout {
         });
         emit(call(id, at, self.model.clone(), delegated));
     }
+}
+
+fn token_id(session: &str, at: Timestamp) -> String {
+    // Persisted digests use UTC's numeric offset and fractional groups of
+    // three digits. Keep that representation to recognize pre-upgrade records.
+    let precision = match at.subsec_nanosecond() {
+        0 => 0,
+        nanos if nanos % 1_000_000 == 0 => 3,
+        nanos if nanos % 1_000 == 0 => 6,
+        _ => 9,
+    };
+    let utc = at.display_with_offset(Offset::UTC);
+    format!("tokens:{session}:{utc:.precision$}")
 }
 
 fn snapshot(usage: &Value) -> Option<TokenCounts> {
@@ -156,5 +169,34 @@ fn difference(current: TokenCounts, previous: TokenCounts) -> TokenCounts {
         output: delta(current.output, previous.output),
         cached: delta(current.cached, previous.cached),
         reasoning: delta(current.reasoning, previous.reasoning),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn token_ids_match_the_persisted_utc_representation() {
+        for (source, utc) in [
+            ("2026-01-06T12:00:00Z", "2026-01-06T12:00:00+00:00"),
+            (
+                "2026-01-06T01:00:00.1+02:00",
+                "2026-01-05T23:00:00.100+00:00",
+            ),
+            (
+                "1969-12-31T23:59:59.0001Z",
+                "1969-12-31T23:59:59.000100+00:00",
+            ),
+            (
+                "2026-01-06T12:00:00.123456789-03:00",
+                "2026-01-06T15:00:00.123456789+00:00",
+            ),
+        ] {
+            assert_eq!(
+                token_id("session", timestamp(source).unwrap()),
+                format!("tokens:session:{utc}"),
+            );
+        }
     }
 }

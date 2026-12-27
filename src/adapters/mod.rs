@@ -20,7 +20,7 @@ use std::io::{self, BufRead, BufReader, Read};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 
 use crate::{ActivityCounts, HarnessAdapter, Observation, Source};
@@ -263,10 +263,8 @@ fn count(record: &Value, field: &str) -> Option<u64> {
     record.get(field)?.as_u64()
 }
 
-fn timestamp(value: &str) -> Option<DateTime<Utc>> {
-    DateTime::parse_from_rfc3339(value)
-        .ok()
-        .map(|stamp| stamp.to_utc())
+fn timestamp(value: &str) -> Option<Timestamp> {
+    value.parse().ok()
 }
 
 fn model(record: &Value, field: &str) -> Option<String> {
@@ -275,12 +273,7 @@ fn model(record: &Value, field: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn call(
-    id: &str,
-    at: DateTime<Utc>,
-    model: Option<String>,
-    delegated: Option<bool>,
-) -> Observation {
+fn call(id: &str, at: Timestamp, model: Option<String>, delegated: Option<bool>) -> Observation {
     Observation {
         id: format!("call:{id}"),
         at,

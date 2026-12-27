@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
 use anyhow::{Result, bail};
-use chrono::{DateTime, Datelike, Utc};
+use jiff::{Timestamp, civil::Date, tz::Offset};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -38,7 +38,7 @@ pub struct Observation {
     /// Repeated readings of that unit may fill in missing fields or increase counts.
     /// The store persists a digest of the identifier.
     pub id: String,
-    pub at: DateTime<Utc>,
+    pub at: Timestamp,
     pub model: Option<String>,
     pub tokens: Option<TokenCounts>,
     pub activity: ActivityCounts,
@@ -233,7 +233,7 @@ WHERE excluded.day < day OR (model IS NULL AND excluded.model IS NOT NULL)
 
 struct Entry {
     harness: &'static str,
-    at: DateTime<Utc>,
+    day: Date,
     model: Option<String>,
     tokens: Option<TokenCounts>,
     activity: ActivityCounts,
@@ -241,10 +241,8 @@ struct Entry {
 
 impl Entry {
     fn new(harness: &'static str, mut observation: Observation) -> Option<(String, Self)> {
-        if observation.id.is_empty()
-            || observation.id.len() > 1024
-            || !(1..=9999).contains(&observation.at.year())
-        {
+        let day = Offset::UTC.to_datetime(observation.at).date();
+        if observation.id.is_empty() || observation.id.len() > 1024 || day.year() < 1 {
             return None;
         }
         observation.activity = ActivityCounts {
@@ -262,7 +260,7 @@ impl Entry {
         let key = format!("{:x}", digest.finalize());
         let entry = Self {
             harness,
-            at: observation.at,
+            day,
             model: observation.model.filter(|name| valid_model(name)),
             tokens: observation.tokens.map(|tokens| TokenCounts {
                 input: checked_count(tokens.input),
@@ -276,7 +274,7 @@ impl Entry {
     }
 
     fn merge(&mut self, other: &Self) {
-        self.at = self.at.min(other.at);
+        self.day = self.day.min(other.day);
         if self.model.is_none() {
             self.model.clone_from(&other.model);
         }
@@ -302,7 +300,7 @@ impl Entry {
         write!(
             sql,
             "('{id}', '{}', '{}', {model}, {}, {}, {}, {}, {}, {}, {})",
-            self.at.date_naive(),
+            self.day,
             self.harness,
             u8::from(self.tokens.is_some()),
             sql_value(tokens.input),

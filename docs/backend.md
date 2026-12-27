@@ -76,7 +76,7 @@ A refresh scans bounded harness directories and reads regular files. Individual 
 
 ## Adapter SDK
 
-Implement `HarnessAdapter::harness` with a stable lowercase ID and `HarnessAdapter::read` with a local path reader. Emit one `Observation` per accounting unit. Use the same observation ID for repeated readings of the unit, UTC instants, and optional fields for recorded counters. Provide an explicitly selected path through `Source` and pass the sources to `Store::refresh`. The store merges repeated observations, writes metrics in a transaction and returns a typed `Report`.
+Implement `HarnessAdapter::harness` with a stable lowercase ID and `HarnessAdapter::read` with a local path reader. Emit one `Observation` per accounting unit. Use the same observation ID for repeated readings, a `jiff::Timestamp` for the UTC instant, and optional fields for the recorded counters. Provide an explicitly selected path through `Source` and pass the sources to `Store::refresh`. The store merges repeated observations, writes metrics in a transaction and returns a typed `Report`.
 
 ## Verification
 

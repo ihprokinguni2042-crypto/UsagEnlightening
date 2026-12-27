@@ -8,7 +8,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use chrono::DateTime;
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -51,7 +51,7 @@ struct Part {
 
 impl Part {
     fn observation(self) -> Option<Observation> {
-        let at = DateTime::from_timestamp_millis(self.at)?;
+        let at = Timestamp::from_millisecond(self.at).ok()?;
         match self.kind.as_str() {
             "step-finish" => Some(Observation {
                 id: format!("step:{}", self.id),
