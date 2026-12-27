@@ -44,7 +44,7 @@ The [SQLite shell](https://www.sqlite.org/copyright.html) runs as an external pr
 | [serde](https://crates.io/crates/serde/1.0.228) | 1.0.228 | MIT OR Apache-2.0 |
 | [serde_core](https://crates.io/crates/serde_core/1.0.228) | 1.0.228 | MIT OR Apache-2.0 |
 | [serde_derive](https://crates.io/crates/serde_derive/1.0.228) | 1.0.228 | MIT OR Apache-2.0 |
-| [serde_json](https://crates.io/crates/serde_json/1.0.154) | 1.0.154 | MIT OR Apache-2.0 |
+| [serde_json](https://crates.io/crates/serde_json/1.0.157) | 1.0.157 | MIT OR Apache-2.0 |
 | [sha2](https://crates.io/crates/sha2/0.10.9) | 0.10.9 | MIT OR Apache-2.0 |
 | [syn](https://crates.io/crates/syn/2.0.119) | 2.0.119 | MIT OR Apache-2.0 |
 | [tempfile](https://crates.io/crates/tempfile/3.27.0) | 3.27.0 | MIT OR Apache-2.0 |
